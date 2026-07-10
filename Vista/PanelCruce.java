@@ -46,6 +46,7 @@ public class PanelCruce extends JPanel {
         this.cruce = cruce;
         setBackground(CESPED_CLARO);
         setPreferredSize(new Dimension(CANVAS, CANVAS));
+        setMinimumSize(new Dimension(300, 300));
         cargarImagenes();
     }
 
@@ -58,8 +59,25 @@ public class PanelCruce extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        Graphics2D g2 = (Graphics2D) g;
+        Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        // Todo el cruce se dibuja internamente en un "lienzo" fijo de 600x600 (las mismas
+        // coordenadas que usa HiloAutos para mover los autos). Aquí solo escalamos y
+        // centramos ese lienzo para que llene el panel, sea cual sea el tamaño real de
+        // la ventana (por ejemplo, al maximizarla).
+        int anchoPanel = getWidth();
+        int altoPanel = getHeight();
+        double escala = Math.min(anchoPanel / (double) CANVAS, altoPanel / (double) CANVAS);
+        double offsetX = (anchoPanel - CANVAS * escala) / 2.0;
+        double offsetY = (altoPanel - CANVAS * escala) / 2.0;
+
+        // Relleno del sobrante (si la ventana no queda perfectamente cuadrada) con césped.
+        g2.setColor(CESPED_CLARO);
+        g2.fillRect(0, 0, anchoPanel, altoPanel);
+
+        g2.translate(offsetX, offsetY);
+        g2.scale(escala, escala);
 
         dibujarCesped(g2);
         dibujarCalles(g2);
@@ -72,6 +90,7 @@ public class PanelCruce extends JPanel {
         dibujarSemaforo(g2, cruce.getSemaforoEste(), 430, 400);
 
         dibujarAutos(g2);
+        g2.dispose();
     }
 
     // ---------------------------------------------------------------------
