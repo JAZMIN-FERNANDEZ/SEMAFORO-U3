@@ -1,0 +1,15 @@
+#BlueJ class context
+comment0.target=ControladorCruce
+comment1.params=
+comment1.target=void\ solicitarPaso()
+comment2.params=
+comment2.target=void\ liberarPaso()
+comment3.params=
+comment3.target=boolean\ isEmergenciaActiva()
+comment4.params=direccion
+comment4.target=void\ activarEmergencia(Direccion)
+comment5.params=
+comment5.target=void\ desactivarEmergencia()
+comment6.params=
+comment6.target=Direccion\ getDireccionEmergencia()
+numComments=7

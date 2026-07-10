@@ -1,0 +1,11 @@
+#BlueJ class context
+comment0.target=Infraccion
+comment1.params=
+comment1.target=int\ getIdAuto()
+comment2.params=
+comment2.target=java.lang.String\ getDescripcion()
+comment3.params=
+comment3.target=java.time.LocalDateTime\ getFechaHora()
+comment4.params=
+comment4.target=java.lang.String\ toString()
+numComments=5

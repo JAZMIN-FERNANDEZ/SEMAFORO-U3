@@ -1,0 +1,15 @@
+#BlueJ class context
+comment0.target=EstadoSemaforo
+comment1.params=nombre
+comment1.target=EstadoSemaforo(java.lang.String)
+comment2.params=
+comment2.target=java.lang.String\ getNombre()
+comment3.params=
+comment3.target=boolean\ esVerde()
+comment4.params=
+comment4.target=boolean\ esAmarillo()
+comment5.params=
+comment5.target=boolean\ esRojo()
+comment6.params=
+comment6.target=java.lang.String\ toString()
+numComments=7

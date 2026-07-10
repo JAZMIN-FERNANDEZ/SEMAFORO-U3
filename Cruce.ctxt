@@ -1,0 +1,17 @@
+#BlueJ class context
+comment0.target=Cruce
+comment1.params=
+comment1.target=Cruce()
+comment2.params=
+comment2.target=Semaforo\ getSemaforoNorte()
+comment3.params=
+comment3.target=Semaforo\ getSemaforoSur()
+comment4.params=
+comment4.target=Semaforo\ getSemaforoEste()
+comment5.params=
+comment5.target=Semaforo\ getSemaforoOeste()
+comment6.params=
+comment6.target=ControladorCruce\ getControladorCruce()
+comment7.params=direccion
+comment7.target=Semaforo\ getSemaforoPorDireccion(Direccion)
+numComments=8

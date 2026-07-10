@@ -1,0 +1,17 @@
+#BlueJ class context
+comment0.target=Semaforo
+comment1.params=
+comment1.target=int\ getTiempoVerde()
+comment2.params=tiempoVerde
+comment2.target=void\ setTiempoVerde(int)
+comment3.params=
+comment3.target=int\ getTiempoAmarillo()
+comment4.params=tiempoAmarillo
+comment4.target=void\ setTiempoAmarillo(int)
+comment5.params=
+comment5.target=int\ getTiempoRojo()
+comment6.params=tiempoRojo
+comment6.target=void\ setTiempoRojo(int)
+comment7.params=
+comment7.target=java.lang.String\ toString()
+numComments=8

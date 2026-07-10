@@ -1,0 +1,11 @@
+#BlueJ class context
+comment0.target=HiloSemaforoEO
+comment1.params=semaforoEste\ semaforoOeste\ controladorCruce
+comment1.target=HiloSemaforoEO(Semaforo,\ Semaforo,\ ControladorCruce)
+comment2.params=
+comment2.target=void\ run()
+comment3.params=estado
+comment3.target=void\ cambiarEstado(EstadoSemaforo)
+comment4.params=
+comment4.target=void\ detener()
+numComments=5
