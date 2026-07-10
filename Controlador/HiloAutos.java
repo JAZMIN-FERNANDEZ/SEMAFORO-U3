@@ -18,16 +18,20 @@ public class HiloAutos implements Runnable {
     private static final int CANVAS = 600;
 
     // Líneas de "alto": qué tan cerca de la caja se debe frenar un auto si el semáforo está en rojo.
-    private static final int STOP_NORTE = BOX_MIN - 10;   // y <= 240
-    private static final int STOP_SUR = BOX_MAX + 10;      // y >= 360
-    private static final int STOP_ESTE = BOX_MAX + 10;     // x >= 360
-    private static final int STOP_OESTE = BOX_MIN - 10;    // x <= 240
+    private static final int STOP_NORTE = BOX_MIN - 35;   // y <= 240
+    private static final int STOP_SUR = BOX_MAX + 35;      // y >= 360
+    private static final int STOP_ESTE = BOX_MAX + 35;     // x >= 360
+    private static final int STOP_OESTE = BOX_MIN - 35;    // x <= 240
 
     private static final int TICK_MS = 50;
 
     // Distancia mínima (en px) que debe guardar un auto respecto al que tiene enfrente,
-    // en su misma dirección, para no encimarse mientras esperan el semáforo.
-    private static final double SEPARACION_MINIMA = 22.0;
+    // en su mismo carril, para no encimarse mientras esperan o avanzan.
+    private static final double SEPARACION_MINIMA = 60.0;
+
+    // Tolerancia (en px) para considerar que dos autos van en el mismo carril
+    // (misma coordenada perpendicular a su sentido de avance).
+    private static final double TOLERANCIA_CARRIL = 15.0;
 
     // Máximo de autos "en fila" (aún sin decidir su giro) permitidos por dirección al
     // mismo tiempo, para no saturar visualmente cada entrada del cruce.
@@ -89,11 +93,6 @@ public class HiloAutos implements Runnable {
         ticksParaSiguienteAuto = 20 + random.nextInt(30);
     }
 
-    /**
-     * Elige una dirección al azar entre las que todavía tienen espacio (menos de
-     * MAX_AUTOS_POR_DIRECCION autos esperando/aproximándose). Si las 4 están llenas,
-     * devuelve null y ese ciclo no se genera ningún auto nuevo.
-     */
     private Direccion direccionConEspacioDisponible() {
         List<Direccion> direcciones = new ArrayList<>(Arrays.asList(
                 Direccion.NORTE, Direccion.SUR, Direccion.ESTE, Direccion.OESTE));
@@ -186,11 +185,27 @@ public class HiloAutos implements Runnable {
             auto.setGiroDecidido(true);
         }
 
-        // 3) Avanzar según su rumbo actual.
+        // 3) Chequeo de cercanía con el auto de enfrente EN SU CARRIL ACTUAL (ya
+        //    considerando el giro recién decidido, si lo hubo). Esto evita que dos
+        //    autos que confluyen en el mismo carril tras un giro se encimen.
+        if (hayAutoDelanteMuyCerca(auto)) {
+            if (!auto.isDetenido()) {
+                auto.setDetenido(true);
+                auto.setInstanteDetenido(System.currentTimeMillis());
+            }
+            return;
+        }
+
+        if (auto.isDetenido()) {
+            auto.setDetenido(false);
+            auto.setInstanteDetenido(0L);
+        }
+
+        // 4) Avanzar según su rumbo actual.
         auto.setPosicionX(auto.getPosicionX() + auto.getRumboX() * auto.getVelocidad());
         auto.setPosicionY(auto.getPosicionY() + auto.getRumboY() * auto.getVelocidad());
 
-        // 4) Si salió del área visible, se elimina del cruce.
+        // 5) Si salió del área visible, se elimina del cruce.
         if (fueraDelCanvas(auto)) {
             cruce.removerAuto(auto);
         }
@@ -202,13 +217,13 @@ public class HiloAutos implements Runnable {
         if (auto.isEsAmbulancia() || auto.isInfractor()) {
             return false;
         }
-        // Solo aplica antes de entrar a la caja y mientras no haya decidido su giro
-        // (una vez dentro de la caja, el auto ya tiene el paso y debe completar el cruce).
+
+        
         if (auto.isGiroDecidido()) {
             return false;
         }
 
-        // Primero: si hay un auto justo delante (misma dirección) muy cerca, se guarda
+        // Primero: si hay un auto justo delante (mismo carril) muy cerca, se guarda
         // distancia sin importar el semáforo. Esto evita que los autos se encimen en la fila.
         if (hayAutoDelanteMuyCerca(auto)) {
             return true;
@@ -229,18 +244,15 @@ public class HiloAutos implements Runnable {
         }
     }
 
-    /**
-     * Revisa si hay otro auto de la misma dirección, más adelante en el sentido de
-     * avance y a menos de SEPARACION_MINIMA px, para no encimarse mientras van
-     * frenando o esperando en la fila del semáforo.
-     */
     private boolean hayAutoDelanteMuyCerca(Auto auto) {
-        Direccion direccion = auto.getDireccion();
         for (Auto otro : cruce.getAutos()) {
-            if (otro == auto || otro.getDireccion() != direccion || otro.isGiroDecidido()) {
+            if (otro == auto) {
                 continue;
             }
-            Double distancia = distanciaSiEstaAdelante(auto, otro, direccion);
+            if (!mismoCarril(auto, otro)) {
+                continue;
+            }
+            Double distancia = distanciaSiEstaAdelante(auto, otro);
             if (distancia != null && distancia < SEPARACION_MINIMA) {
                 return true;
             }
@@ -248,24 +260,35 @@ public class HiloAutos implements Runnable {
         return false;
     }
 
-    /**
-     * Si "otro" va adelante de "auto" en el sentido de avance de esa dirección,
-     * devuelve la distancia entre ambos; si no, devuelve null.
-     */
-    private Double distanciaSiEstaAdelante(Auto auto, Auto otro, Direccion direccion) {
-        if (direccion == Direccion.NORTE) { // avanza hacia abajo (y creciente)
+    private boolean mismoCarril(Auto a, Auto b) {
+        if (Double.compare(a.getRumboX(), b.getRumboX()) != 0
+                || Double.compare(a.getRumboY(), b.getRumboY()) != 0) {
+            return false;
+        }
+        if (a.getRumboY() != 0) {
+            // Movimiento vertical: el carril lo define X.
+            return Math.abs(a.getPosicionX() - b.getPosicionX()) < TOLERANCIA_CARRIL;
+        } else {
+            // Movimiento horizontal (o auto aún sin rumbo definido): el carril lo define Y.
+            return Math.abs(a.getPosicionY() - b.getPosicionY()) < TOLERANCIA_CARRIL;
+        }
+    }
+
+    private Double distanciaSiEstaAdelante(Auto auto, Auto otro) {
+        if (auto.getRumboY() > 0) {        // avanza hacia abajo (y creciente)
             double diferencia = otro.getPosicionY() - auto.getPosicionY();
             return diferencia > 0 ? diferencia : null;
-        } else if (direccion == Direccion.SUR) { // avanza hacia arriba (y decreciente)
+        } else if (auto.getRumboY() < 0) { // avanza hacia arriba (y decreciente)
             double diferencia = auto.getPosicionY() - otro.getPosicionY();
             return diferencia > 0 ? diferencia : null;
-        } else if (direccion == Direccion.ESTE) { // avanza hacia la izquierda (x decreciente)
+        } else if (auto.getRumboX() < 0) { // avanza hacia la izquierda (x decreciente)
             double diferencia = auto.getPosicionX() - otro.getPosicionX();
             return diferencia > 0 ? diferencia : null;
-        } else { // OESTE: avanza hacia la derecha (x creciente)
+        } else if (auto.getRumboX() > 0) { // avanza hacia la derecha (x creciente)
             double diferencia = otro.getPosicionX() - auto.getPosicionX();
             return diferencia > 0 ? diferencia : null;
         }
+        return null; // sin rumbo definido todavía
     }
 
     private boolean dentroDeLaCaja(Auto auto) {
@@ -290,6 +313,21 @@ public class HiloAutos implements Runnable {
         double nuevoRumboY = auto.getRumboX();
         auto.setRumboX(nuevoRumboX);
         auto.setRumboY(nuevoRumboY);
+        if (auto.getDireccion() == Direccion.NORTE) {
+            auto.setPosicionY(275);
+        }
+
+        if (auto.getDireccion() == Direccion.SUR) {
+            auto.setPosicionY(325);
+        }
+
+        if (auto.getDireccion() == Direccion.ESTE) {
+            auto.setPosicionX(325);
+        }
+
+        if (auto.getDireccion() == Direccion.OESTE) {
+            auto.setPosicionX(275);
+        }
     }
 
     private boolean fueraDelCanvas(Auto auto) {
