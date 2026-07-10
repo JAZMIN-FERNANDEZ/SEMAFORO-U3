@@ -1,5 +1,9 @@
 package Modelo;
- public class Cruce {
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+public class Cruce {
 
     private final Semaforo semaforoNorte;
     private final Semaforo semaforoSur;
@@ -7,12 +11,36 @@ package Modelo;
     private final Semaforo semaforoOeste;
     private final ControladorCruce controladorCruce;
 
+    // Listas thread-safe: el Hilo de Autos escribe, el Hilo de Control y la Vista solo leen.
+    private final List<Auto> autos = new CopyOnWriteArrayList<>();
+    private final List<Infraccion> infracciones = new CopyOnWriteArrayList<>();
+
     public Cruce() {
         this.semaforoNorte = new Semaforo(Direccion.NORTE);
         this.semaforoSur = new Semaforo(Direccion.SUR);
         this.semaforoEste = new Semaforo(Direccion.ESTE);
         this.semaforoOeste = new Semaforo(Direccion.OESTE);
         this.controladorCruce = new ControladorCruce();
+    }
+
+    public List<Auto> getAutos() {
+        return autos;
+    }
+
+    public void agregarAuto(Auto auto) {
+        autos.add(auto);
+    }
+
+    public void removerAuto(Auto auto) {
+        autos.remove(auto);
+    }
+
+    public List<Infraccion> getInfracciones() {
+        return infracciones;
+    }
+
+    public void agregarInfraccion(Infraccion infraccion) {
+        infracciones.add(infraccion);
     }
 
     public Semaforo getSemaforoNorte() {

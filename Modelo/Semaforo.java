@@ -3,7 +3,9 @@ package Modelo;
 public class Semaforo {
 
     private final Direccion direccion;
-    private EstadoSemaforo estado;
+    // volatile: lo escriben los hilos de semáforo (NS/EO) y lo leen el hilo de Autos,
+    // el hilo de Control de Tránsito y el hilo de repintado de la interfaz.
+    private volatile EstadoSemaforo estado;
 
     
     private int tiempoVerde;
