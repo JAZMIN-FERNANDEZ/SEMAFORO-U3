@@ -1,0 +1,27 @@
+#BlueJ class context
+comment0.target=Auto
+comment1.params=
+comment1.target=int\ getId()
+comment10.params=
+comment10.target=boolean\ isEsAmbulancia()
+comment11.params=esAmbulancia
+comment11.target=void\ setEsAmbulancia(boolean)
+comment12.params=
+comment12.target=java.lang.String\ toString()
+comment2.params=
+comment2.target=double\ getPosicionX()
+comment3.params=posicionX
+comment3.target=void\ setPosicionX(double)
+comment4.params=
+comment4.target=double\ getPosicionY()
+comment5.params=posicionY
+comment5.target=void\ setPosicionY(double)
+comment6.params=
+comment6.target=double\ getVelocidad()
+comment7.params=velocidad
+comment7.target=void\ setVelocidad(double)
+comment8.params=
+comment8.target=boolean\ isDetenido()
+comment9.params=detenido
+comment9.target=void\ setDetenido(boolean)
+numComments=13

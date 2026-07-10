@@ -1,4 +1,5 @@
- import java.time.LocalDateTime;
+package Modelo;
+import java.time.LocalDateTime;
 
 public class Infraccion {
 

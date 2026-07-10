@@ -1,3 +1,5 @@
+package Modelo;
+
 public class Semaforo {
 
     private final Direccion direccion;

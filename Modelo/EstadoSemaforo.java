@@ -1,3 +1,5 @@
+package Modelo;
+
 public class EstadoSemaforo {
 
     public static final EstadoSemaforo VERDE = new EstadoSemaforo("Verde");

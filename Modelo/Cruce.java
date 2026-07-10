@@ -1,3 +1,4 @@
+package Modelo;
  public class Cruce {
 
     private final Semaforo semaforoNorte;
@@ -46,4 +47,3 @@
     return null;
 }
  }
-

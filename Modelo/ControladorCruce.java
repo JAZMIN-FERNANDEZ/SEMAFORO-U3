@@ -1,3 +1,4 @@
+package Modelo;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
 

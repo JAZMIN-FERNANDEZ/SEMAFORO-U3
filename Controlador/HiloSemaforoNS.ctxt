@@ -1,11 +1,11 @@
 #BlueJ class context
 comment0.target=HiloSemaforoNS
 comment1.params=semaforoNorte\ semaforoSur\ controladorCruce
-comment1.target=HiloSemaforoNS(Semaforo,\ Semaforo,\ ControladorCruce)
+comment1.target=HiloSemaforoNS(Modelo.Semaforo,\ Modelo.Semaforo,\ Modelo.ControladorCruce)
 comment2.params=
 comment2.target=void\ run()
 comment3.params=estado
-comment3.target=void\ cambiarEstado(EstadoSemaforo)
+comment3.target=void\ cambiarEstado(Modelo.EstadoSemaforo)
 comment4.params=
 comment4.target=void\ detener()
 numComments=5

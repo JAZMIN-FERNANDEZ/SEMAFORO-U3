@@ -1,13 +1,17 @@
-public class HiloSemaforoNS implements Runnable {
+package Controlador;
+import Modelo.Semaforo;
+import Modelo.EstadoSemaforo;
+import Modelo.ControladorCruce;
+public class HiloSemaforoEO implements Runnable {
 
-    private final Semaforo semaforoNorte;
-    private final Semaforo semaforoSur;
+    private final Semaforo semaforoEste;
+    private final Semaforo semaforoOeste;
     private final ControladorCruce controladorCruce;
     private volatile boolean activo = true;
 
-    public HiloSemaforoNS(Semaforo semaforoNorte, Semaforo semaforoSur, ControladorCruce controladorCruce) {
-        this.semaforoNorte = semaforoNorte;
-        this.semaforoSur = semaforoSur;
+    public HiloSemaforoEO(Semaforo semaforoEste, Semaforo semaforoOeste, ControladorCruce controladorCruce) {
+        this.semaforoEste = semaforoEste;
+        this.semaforoOeste = semaforoOeste;
         this.controladorCruce = controladorCruce;
     }
 
@@ -18,16 +22,16 @@ public class HiloSemaforoNS implements Runnable {
                 controladorCruce.solicitarPaso();
 
                 cambiarEstado(EstadoSemaforo.VERDE);
-                Thread.sleep(semaforoNorte.getTiempoVerde());
+                Thread.sleep(semaforoEste.getTiempoVerde());
 
                 cambiarEstado(EstadoSemaforo.AMARILLO);
-                Thread.sleep(semaforoNorte.getTiempoAmarillo());
+                Thread.sleep(semaforoEste.getTiempoAmarillo());
 
                 cambiarEstado(EstadoSemaforo.ROJO);
 
                 controladorCruce.liberarPaso();
 
-                Thread.sleep(semaforoNorte.getTiempoRojo());
+                Thread.sleep(semaforoEste.getTiempoRojo());
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -35,8 +39,8 @@ public class HiloSemaforoNS implements Runnable {
     }
 
     private void cambiarEstado(EstadoSemaforo estado) {
-        semaforoNorte.setEstado(estado);
-        semaforoSur.setEstado(estado);
+        semaforoEste.setEstado(estado);
+        semaforoOeste.setEstado(estado);
     }
 
     public void detener() {

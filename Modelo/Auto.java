@@ -1,4 +1,5 @@
- 
+package Modelo;
+
 public class Auto {
 
     private static int contador = 0; 
