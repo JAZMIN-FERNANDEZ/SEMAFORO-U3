@@ -1,5 +1,6 @@
 package Vista;
 import Modelo.Cruce;
+import Modelo.Infraccion;
 import Controlador.HiloSemaforoNS;
 import Controlador.HiloSemaforoEO;
 import Controlador.HiloAutos;
@@ -7,6 +8,8 @@ import Controlador.HiloControlTransito;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JButton;
+import javax.swing.JTextArea;
+import javax.swing.JScrollPane;
 import javax.swing.Timer;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -15,6 +18,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.List;
 
 
 public class Ventana extends JFrame implements ActionListener {
@@ -23,6 +27,7 @@ public class Ventana extends JFrame implements ActionListener {
     private final PanelCruce panelCruce;
     private final JButton botonIniciar;
     private final JButton botonAmbulancia;
+    private final JTextArea areaInfracciones;
 
     private HiloSemaforoNS hiloSemaforoNS;
     private HiloSemaforoEO hiloSemaforoEO;
@@ -35,6 +40,7 @@ public class Ventana extends JFrame implements ActionListener {
     private Thread hiloControlThread;
 
     private boolean simulacionIniciada = false;
+    private int infraccionesMostradas = 0;
 
     public Ventana(Cruce cruce) {
         this.cruce = cruce;
@@ -58,13 +64,23 @@ public class Ventana extends JFrame implements ActionListener {
 
         add(panelControles, BorderLayout.SOUTH);
 
+        areaInfracciones = new JTextArea();
+        areaInfracciones.setEditable(false);
+        JScrollPane scrollInfracciones = new JScrollPane(areaInfracciones);
+        scrollInfracciones.setPreferredSize(new Dimension(260, 600));
+        scrollInfracciones.setBorder(javax.swing.BorderFactory.createTitledBorder("Infracciones detectadas"));
+        add(scrollInfracciones, BorderLayout.EAST);
+
         pack();
         setMinimumSize(new Dimension(900, 700));
         setLocationRelativeTo(null);
         setResizable(true);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
 
-        Timer timerRefresco = new Timer(100, e -> panelCruce.repaint());
+        Timer timerRefresco = new Timer(100, e -> {
+            panelCruce.repaint();
+            actualizarInfracciones();
+        });
         timerRefresco.start();
 
         addWindowListener(new WindowAdapter() {
@@ -127,5 +143,19 @@ public class Ventana extends JFrame implements ActionListener {
         if (hiloEO != null) hiloEO.interrupt();
         if (hiloAutosThread != null) hiloAutosThread.interrupt();
         if (hiloControlThread != null) hiloControlThread.interrupt();
+    }
+
+    private void actualizarInfracciones() {
+        List<Infraccion> infracciones = cruce.getInfracciones();
+        if (infracciones.size() == infraccionesMostradas) {
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Infraccion infraccion : infracciones) {
+            sb.append(infraccion.toString()).append("\n");
+        }
+        areaInfracciones.setText(sb.toString());
+        areaInfracciones.setCaretPosition(areaInfracciones.getDocument().getLength());
+        infraccionesMostradas = infracciones.size();
     }
 }

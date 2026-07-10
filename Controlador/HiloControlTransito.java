@@ -9,11 +9,6 @@ import Modelo.Semaforo;
 
 import java.util.List;
 
-/**
- * Hilo 4: Control de Tránsito.
- * No mueve autos ni cambia semáforos directamente (salvo la excepción de la ambulancia);
- * su trabajo es VIGILAR el cruce: detectar infracciones y dar prioridad a emergencias.
- */
 public class HiloControlTransito implements Runnable {
 
     private static final int BOX_MIN = 250;
