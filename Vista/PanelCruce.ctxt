@@ -1,0 +1,15 @@
+#BlueJ class context
+comment0.target=PanelCruce
+comment1.params=cruce
+comment1.target=PanelCruce(Modelo.Cruce)
+comment2.params=
+comment2.target=void\ cargarImagenes()
+comment3.params=g
+comment3.target=void\ paintComponent(java.awt.Graphics)
+comment4.params=g2
+comment4.target=void\ dibujarCalles(java.awt.Graphics2D)
+comment5.params=g2\ semaforo\ x\ y
+comment5.target=void\ dibujarSemaforo(java.awt.Graphics2D,\ Modelo.Semaforo,\ int,\ int)
+comment6.params=estado
+comment6.target=java.awt.Image\ imagenDeEstado(Modelo.EstadoSemaforo)
+numComments=7

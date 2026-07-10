@@ -13,9 +13,9 @@ public class Semaforo {
     public Semaforo(Direccion direccion) {
         this.direccion = direccion;
         this.estado = EstadoSemaforo.ROJO;
-        this.tiempoVerde = 60000;
-        this.tiempoAmarillo = 5000;
-        this.tiempoRojo = 60000;
+        this.tiempoVerde = 4000;
+        this.tiempoAmarillo = 2000;
+        this.tiempoRojo = 4000;
     }
 
    

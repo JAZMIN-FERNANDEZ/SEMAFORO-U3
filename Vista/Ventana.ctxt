@@ -1,0 +1,9 @@
+#BlueJ class context
+comment0.target=Ventana
+comment1.params=cruce
+comment1.target=Ventana(Modelo.Cruce)
+comment2.params=e
+comment2.target=void\ actionPerformed(java.awt.event.ActionEvent)
+comment3.params=
+comment3.target=void\ iniciarSimulacion()
+numComments=4
